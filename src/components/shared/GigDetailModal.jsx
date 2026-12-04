@@ -71,6 +71,13 @@ export default function GigDetailModal({
   const anyUninsured = (gigArtists || []).some(a => !a.insurance_issued)
   const invoiced     = !gig.needs_invoicing && (gig.status || gig.gig_status) === 'performed'
 
+  // Close first, then navigate: onClose may rewrite the query string of the
+  // current page, which would otherwise override the navigation to the hotel.
+  const goToHotel = () => {
+    onClose()
+    navigate(`/hotels/detail?id=${gig.hotel_id}`)
+  }
+
   return (
     <div className="modal-overlay open" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal">
@@ -80,7 +87,7 @@ export default function GigDetailModal({
             <button
               className="btn btn-ghost"
               style={{ padding: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-semi)', color: 'var(--brand)' }}
-              onClick={() => { navigate(`/hotels/detail?id=${gig.hotel_id}`); onClose() }}
+              onClick={goToHotel}
             >
               {gig.hotel_name} →
             </button>
@@ -117,7 +124,7 @@ export default function GigDetailModal({
           <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
           <button
             className="btn btn-ghost"
-            onClick={() => { navigate(`/hotels/detail?id=${gig.hotel_id}`); onClose() }}
+            onClick={goToHotel}
           >
             View hotel →
           </button>
